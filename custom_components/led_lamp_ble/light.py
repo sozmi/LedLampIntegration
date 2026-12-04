@@ -1,5 +1,6 @@
 import asyncio
 import logging
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.components.light import LightEntity, ColorMode, ATTR_BRIGHTNESS, ATTR_RGB_COLOR
 from bleak_retry_connector import establish_connection, BleakClientWithServiceCache
 from .protocols import leddmx00 as dmx00

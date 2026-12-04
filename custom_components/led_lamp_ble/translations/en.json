@@ -1,0 +1,7 @@
+{
+  "config": {
+    "abort": {
+      "auto_discovery_only": "All supported devices will be added automatically. Please wait or restart HomeAssistant."
+    }
+  }
+}

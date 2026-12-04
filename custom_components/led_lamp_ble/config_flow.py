@@ -12,3 +12,6 @@ class LedLampBLEConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             title=discovery_info.name,
             data={"address": discovery_info.address}
         )
+
+    async def async_step_user(self, user_input=None):
+        return self.async_abort(reason="auto_discovery_only")
