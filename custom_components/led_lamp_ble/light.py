@@ -52,10 +52,10 @@ class MyBLELight(LightEntity):
         if ATTR_RGB_COLOR in kwargs:
             self._rgb = kwargs[ATTR_RGB_COLOR]
         self.async_write_ha_state()
+        device = async_ble_device_from_address(self.hass, self._address, connectable=True)
+        if device is None:
+            raise HomeAssistantError(f"Device {self._address} not found.")
         try:
-            device = async_ble_device_from_address(self.hass, self._address, connectable=True)
-            if device is None:
-                raise HomeAssistantError(f"Device {self._address} not found.")
             client = await establish_connection(BleakClientWithServiceCache, device, self.name)
             _LOGGER.debug("Send ON")
             await async_send(client, dmx00.on())
@@ -81,10 +81,10 @@ class MyBLELight(LightEntity):
         """
         self._is_on = False
         self.async_write_ha_state()
+        device = async_ble_device_from_address(self.hass, self._address, connectable=True)
+        if device is None:
+            raise HomeAssistantError(f"Device {self._address} not found.")
         try:
-            device = async_ble_device_from_address(self.hass, self._address, connectable=True)
-            if device is None:
-                raise HomeAssistantError(f"Device {self._address} not found.")
             client = await establish_connection(BleakClientWithServiceCache, device, self.name)
             _LOGGER.debug("Send OFF")
             await async_send(client, dmx00.off())
