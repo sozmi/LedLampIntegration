@@ -2,6 +2,7 @@ import asyncio
 import logging
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.components.light import LightEntity, ColorMode, ATTR_BRIGHTNESS, ATTR_RGB_COLOR
+from homeassistant.components.bluetooth import async_ble_device_from_address
 from bleak_retry_connector import establish_connection, BleakClientWithServiceCache
 from .protocols import leddmx00 as dmx00
 from .const import CHAR_UUID, SERVICE_UUID
@@ -48,7 +49,10 @@ class MyBLELight(LightEntity):
 
     async def async_turn_on(self, **kwargs):
         try:
-            client = await establish_connection(BleakClientWithServiceCache, self._address, self.name)
+            device = async_ble_device_from_address(self.hass, self._address, connectable=True)
+            if device is None:
+                raise HomeAssistantError(f"Device {self._address} not found.")
+            client = await establish_connection(BleakClientWithServiceCache, device, self.name)
             char = _get_characteristic(client)
             await async_send(client, char, dmx00.on())
             _LOGGER.debug("Send ON")
@@ -72,7 +76,10 @@ class MyBLELight(LightEntity):
     async def async_turn_off(self, **kwargs):
         self._is_on = False
         try:
-            client = await establish_connection(BleakClientWithServiceCache, self._address, self.name)
+            device = async_ble_device_from_address(self.hass, self._address, connectable=True)
+            if device is None:
+                raise HomeAssistantError(f"Device {self._address} not found.")
+            client = await establish_connection(BleakClientWithServiceCache, device, self.name)
             char = _get_characteristic(client)
             await async_send(client, char, dmx00.off())
             await client.disconnect()
