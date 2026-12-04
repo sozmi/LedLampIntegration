@@ -61,7 +61,7 @@ class MyBLELight(LightEntity):
                 await async_send(client, char, dmx00.brightness(kwargs[ATTR_BRIGHTNESS]))
             if ATTR_RGB_COLOR in kwargs:
                 await asyncio.sleep(0.1)
-                await async_send(client, char, dmx00.rgb(kwargs[ATTR_RGB_COLOR]))
+                await async_send(client, char, dmx00.rgb(*kwargs[ATTR_RGB_COLOR]))
             await client.disconnect()
         except Exception as ex:
             _LOGGER.exception("BLE command failed")
