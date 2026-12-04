@@ -1,0 +1,14 @@
+from homeassistant.components.bluetooth import BluetoothServiceInfoBleak
+from homeassistant import config_entries
+from .const import DOMAIN
+
+class LedLampBLEConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
+    VERSION = 1
+
+    async def async_step_bluetooth(self, discovery_info: BluetoothServiceInfoBleak):
+        await self.async_set_unique_id(discovery_info.address)
+        self._abort_if_unique_id_configured()
+        return self.async_create_entry(
+            title=discovery_info.name,
+            data={"address": discovery_info.address}
+        )

@@ -1,0 +1,17 @@
+{
+  "domain": "led_lamp_ble",
+  "name": "LED BLE",
+  "version": "1.0.0",
+  "documentation": "https://github.com/sozmi/led_lamp_ble",
+  "iot_class": "local_polling",
+  "config_flow": true,
+  "integration_type": "device",
+  "codeowners": ["@sozmi"],
+  "connectivity": ["bluetooth"],
+  "quality_scale": "bronze",
+  "bluetooth": [
+    { "local_name": "LEDDMX-00-*" },
+    { "service_uuid": "0000ffb0-0000-1000-8000-00805f9b34fb" }
+  ],
+  "requirements": ["bleak-retry-connector>=1.17.1"]
+}

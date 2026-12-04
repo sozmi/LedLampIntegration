@@ -1,0 +1,25 @@
+set_custom_palette_ui:
+  name: "Задать палитру (UI)"
+  description: "Выберите цвета для слотов с помощью палитры."
+  fields:
+    entity_id:
+      name: "Светильник"
+      required: true
+      selector:
+        entity:
+          domain: light
+    color_1:
+      name: "Цвет для слота 1"
+      required: false
+      selector:
+        color_rgb:
+    color_2:
+      name: "Цвет для слота 2"
+      required: false
+      selector:
+        color_rgb:
+    color_3:
+      name: "Цвет для слота 3"
+      required: false
+      selector:
+        color_rgb:
