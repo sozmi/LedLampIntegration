@@ -31,16 +31,20 @@ class LedLampBLEConfigFlow(ConfigFlow, domain=DOMAIN):
         errors: dict[str, str] = {}
 
         if user_input is not None:
-            address = user_input["address"]
-            await self.async_set_unique_id(address, raise_on_progress=False)
-            self._abort_if_unique_id_configured()
-            return self.async_create_entry(
-                title=f"LED {address}",
-                data={"address": address},
-            )
+            try:
+                address = _mac(user_input["address"])  # валидация и нормализация здесь
+            except vol.Invalid:
+                errors["address"] = "invalid_mac"
+            else:
+                await self.async_set_unique_id(address, raise_on_progress=False)
+                self._abort_if_unique_id_configured()
+                return self.async_create_entry(
+                    title=f"LED {address}",
+                    data={"address": address},
+                )
 
         user_schema = vol.Schema({
-            vol.Required("address"): _mac,
+            vol.Required("address"): str,
         })
         return self.async_show_form(
             step_id="user",
