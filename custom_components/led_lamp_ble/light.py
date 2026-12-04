@@ -41,18 +41,19 @@ class MyBLELight(LightEntity):
     async def async_turn_on(self, **kwargs):
         try:
             client = await establish_connection(BleakClientWithServiceCache, self._address, self.name)
-            await client.write_gatt_char(CHAR_UUID, dmx00.on(), response=False)
+            await async_send(client, dmx00.on())
             _LOGGER.debug("Send ON")
             if ATTR_BRIGHTNESS in kwargs:
                 await asyncio.sleep(0.1)
                 await async_send(client, dmx00.brightness(kwargs[ATTR_BRIGHTNESS]))
             if ATTR_RGB_COLOR in kwargs:
+                _LOGGER.debug("Set color %s",kwargs[ATTR_RGB_COLOR])
                 await asyncio.sleep(0.1)
                 await async_send(client, dmx00.rgb(kwargs[ATTR_RGB_COLOR]))
             await client.disconnect()
         except Exception as ex:
             _LOGGER.error("BLE command failed: %s", ex)
-            raise HomeAssistantError("No send command") from ex
+            raise HomeAssistantError("No send command: %s", ex) from ex
         self._is_on = True
         if ATTR_BRIGHTNESS in kwargs:
             self._brightness = kwargs[ATTR_BRIGHTNESS]
