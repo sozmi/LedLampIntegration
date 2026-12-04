@@ -60,6 +60,7 @@ class MyBLELight(LightEntity):
                 await async_send(client, char, dmx00.rgb(kwargs[ATTR_RGB_COLOR]))
             await client.disconnect()
         except Exception as ex:
+            _LOGGER.exception("BLE command failed")
             raise HomeAssistantError("No send command: %s", ex) from ex
         self._is_on = True
         if ATTR_BRIGHTNESS in kwargs:
@@ -76,5 +77,6 @@ class MyBLELight(LightEntity):
             await async_send(client, char, dmx00.off())
             await client.disconnect()
         except Exception as ex:
+            _LOGGER.exception("BLE command failed")
             raise HomeAssistantError("No send command: %s", ex) from ex
         self.async_write_ha_state()
