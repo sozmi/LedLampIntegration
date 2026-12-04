@@ -12,15 +12,7 @@ _LOGGER = logging.getLogger(__name__)
 async def async_setup_entry(hass, entry, async_add_entities):
     async_add_entities([MyBLELight(entry.data["address"])])
 async def async_send(client, char, cmd):
-    await client.write_gatt_char(char, cmd, response=False)
-def _get_characteristic(client):
-    service = client.services.get_service(SERVICE_UUID)
-    if service is None:
-        raise HomeAssistantError(f"Service {SERVICE_UUID} not found")
-    char = service.get_characteristic(CHAR_UUID)
-    if char is None:
-        raise HomeAssistantError(f"Characteristic {CHAR_UUID} not found")
-    return char
+    await client.write_gatt_char(CHAR_UUID, cmd, response=False)
 
 class MyBLELight(LightEntity):
     _attr_color_mode = ColorMode.RGB
@@ -53,15 +45,14 @@ class MyBLELight(LightEntity):
             if device is None:
                 raise HomeAssistantError(f"Device {self._address} not found.")
             client = await establish_connection(BleakClientWithServiceCache, device, self.name)
-            char = _get_characteristic(client)
-            await async_send(client, char, dmx00.on())
+            await async_send(client, dmx00.on())
             _LOGGER.debug("Send ON")
             if ATTR_BRIGHTNESS in kwargs:
                 await asyncio.sleep(0.1)
-                await async_send(client, char, dmx00.brightness(kwargs[ATTR_BRIGHTNESS]))
+                await async_send(client, dmx00.brightness(kwargs[ATTR_BRIGHTNESS]))
             if ATTR_RGB_COLOR in kwargs:
                 await asyncio.sleep(0.1)
-                await async_send(client, char, dmx00.rgb(*kwargs[ATTR_RGB_COLOR]))
+                await async_send(client, dmx00.rgb(*kwargs[ATTR_RGB_COLOR]))
             await client.disconnect()
         except Exception as ex:
             _LOGGER.exception("BLE command failed")
@@ -80,8 +71,7 @@ class MyBLELight(LightEntity):
             if device is None:
                 raise HomeAssistantError(f"Device {self._address} not found.")
             client = await establish_connection(BleakClientWithServiceCache, device, self.name)
-            char = _get_characteristic(client)
-            await async_send(client, char, dmx00.off())
+            await async_send(client, dmx00.off())
             await client.disconnect()
         except Exception as ex:
             _LOGGER.exception("BLE command failed")
