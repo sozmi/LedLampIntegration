@@ -6,7 +6,13 @@ from homeassistant.components.bluetooth import BluetoothServiceInfoBleak
 import homeassistant.helpers.config_validation as cv
 
 from .const import DOMAIN
+
 MAC_RE = re.compile(r"^([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}$")
+def _mac(value: str) -> str:
+    value = value.strip().upper()
+    if not MAC_RE.match(value):
+        raise vol.Invalid("invalid_mac")
+    return value.replace("-", ":")
 
 class LedLampBLEConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
@@ -20,11 +26,6 @@ class LedLampBLEConfigFlow(ConfigFlow, domain=DOMAIN):
             data={"address": discovery_info.address}
         )
 
-    def _mac(value: str) -> str:
-        value = value.strip().upper()
-        if not MAC_RE.match(value):
-            raise vol.Invalid("invalid_mac")
-        return value.replace("-", ":")
     @override
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
@@ -39,9 +40,8 @@ class LedLampBLEConfigFlow(ConfigFlow, domain=DOMAIN):
             )
 
         user_schema = vol.Schema({
-            vol.Required("address"): str,
+            vol.Required("address"): _mac,
         })
-
         return self.async_show_form(
             step_id="user",
             data_schema=user_schema,
