@@ -3,18 +3,20 @@ import logging
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.components.light import LightEntity, ColorMode, ATTR_BRIGHTNESS, ATTR_RGB_COLOR
 from homeassistant.components.bluetooth import async_ble_device_from_address
+from homeassistant.helpers.device_registry import DeviceInfo
 from bleak_retry_connector import establish_connection, BleakClientWithServiceCache
 from .protocols import leddmx00 as dmx00
-from .const import CHAR_UUID
+from .const import DOMAIN, CHAR_UUID
 
 _LOGGER = logging.getLogger(__name__)
 
 async def async_setup_entry(hass, entry, async_add_entities):
-    async_add_entities([MyBLELight(entry.data["address"])])
+    async_add_entities([BLELight(entry.data["address"])])
+
 async def async_send(client, cmd):
     await client.write_gatt_char(CHAR_UUID, cmd, response=False)
 
-class MyBLELight(LightEntity):
+class BLELight(LightEntity):
     _attr_color_mode = ColorMode.RGB
     _attr_supported_color_modes = {ColorMode.RGB}
     _attr_has_entity_name = True
@@ -26,6 +28,9 @@ class MyBLELight(LightEntity):
         self._is_on = False
         self._brightness = 255
         self._rgb = (255, 255, 255)
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, address)},
+        )
 
     @property
     def is_on(self):
