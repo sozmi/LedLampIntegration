@@ -1,5 +1,6 @@
 from .base import Protocol, to_bytes
 
+
 class LedDmx00Protocol(Protocol):
     def on(self) -> bytes:
         return to_bytes([123, 4, 4, 1, 255, 255, 255, 255, 191])
@@ -15,6 +16,21 @@ class LedDmx00Protocol(Protocol):
 
     def set_speed(self, value: int) -> bytes:
         return to_bytes([123, 255, 2, value, 255, 0, 255, 255, 191])
+
+    def set_mode(self, mode: int) -> bytes:
+        return to_bytes([123, 255, 3, mode, 255, 255, 255, 255, 191])
+
+    def modes(self) -> dict[str, int]:
+        result: dict[str, int] = {}
+        for name, index in modes_list():
+            base = "".join(ch if ch.isalnum() else "_" for ch in name.lower()).strip("_")
+            key = base or "mode"
+            suffix = 2
+            while key in result:
+                key = f"{base}_{suffix}"
+                suffix += 1
+            result[key] = index
+        return result
 
 
 def mode(m):

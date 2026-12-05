@@ -79,3 +79,27 @@ class LedBleClient:
 
     async def async_turn_off(self) -> None:
         await self.async_send(self._protocol.off())
+
+    @property
+    def modes(self) -> dict[str, int]:
+        """Доступные режимы: ключ -> индекс команды."""
+        return self._protocol.modes()
+
+    async def async_set_mode(
+        self,
+        mode: int,
+        *,
+        brightness: int | None = None,
+        rgb: tuple[int, int, int] | None = None,
+    ) -> None:
+        """Включить светильник, применить яркость/цвет и запустить режим."""
+        async with self.session() as send:
+            await send(self._protocol.on())
+            if brightness is not None:
+                await asyncio.sleep(_CMD_PAUSE)
+                await send(self._protocol.set_brightness(brightness))
+            if rgb is not None:
+                await asyncio.sleep(_CMD_PAUSE)
+                await send(self._protocol.set_rgb(*rgb))
+            await asyncio.sleep(_CMD_PAUSE)
+            await send(self._protocol.set_mode(mode))

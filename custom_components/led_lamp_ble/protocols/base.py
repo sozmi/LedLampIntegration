@@ -19,3 +19,9 @@ class Protocol(ABC):
 
     @abstractmethod
     def set_speed(self, value: int) -> bytes: ...
+
+    @abstractmethod
+    def set_mode(self, mode: int) -> bytes: ...
+
+    @abstractmethod
+    def modes(self) -> dict[str, int]: ...
