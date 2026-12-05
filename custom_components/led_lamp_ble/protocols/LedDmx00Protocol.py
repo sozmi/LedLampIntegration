@@ -1,21 +1,22 @@
-def to_bytes(vals) -> bytes:
-    """int[] -> bytes, гарантируя 0..255."""
-    return bytes([v & 0xFF for v in vals])
+from .base import Protocol, to_bytes
 
-def on():
-    return to_bytes([123, 4, 4, 1, 255, 255, 255, 255, 191])
+class LedDmx00Protocol(Protocol):
+    def on(self) -> None:
+        return to_bytes([123, 4, 4, 1, 255, 255, 255, 255, 191])
 
-def off():
-    return to_bytes([123, 4, 4, 0, 255, 255, 255, 255, 191])
+    def off(self) -> None:
+        return to_bytes([123, 4, 4, 0, 255, 255, 255, 255, 191])
 
-def rgb(r, g, b):
-    return to_bytes([123, 255, 7, r, g, b, 0, 255, 191])
+    def set_rgb(self, r, g, b):
+        return to_bytes([123, 255, 7, r, g, b, 0, 255, 191])
 
-def brightness(v):
-    return to_bytes([123, 255, 1, (v * 32) // 100, v, 0, 255, 255, 191])
+    def set_brightness(self, value: int) -> None:
+        return to_bytes([123, 255, 1, (v * 32) // 100, v, 0, 255, 255, 191])
 
-def speed(v):
-    return to_bytes([123, 255, 2, v, 255, 0, 255, 255, 191])
+    def set_speed(self, value: int) -> None:
+        return to_bytes([123, 255, 2, v, 255, 0, 255, 255, 191])
+
+
 def mode(m):
     return to_bytes([123, 255, 3, m, 255, 255, 255, 255, 191])
 

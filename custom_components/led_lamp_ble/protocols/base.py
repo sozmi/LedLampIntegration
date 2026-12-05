@@ -1,0 +1,21 @@
+from abc import ABC, abstractmethod
+
+def to_bytes(vals) -> bytes:
+    """int[] -> bytes, гарантируя 0..255."""
+    return bytes([v & 0xFF for v in vals])
+
+class Protocol(ABC):
+    @abstractmethod
+    def on(self) -> bytes: ...
+
+    @abstractmethod
+    def off(self) -> bytes: ...
+
+    @abstractmethod
+    def set_brightness(self, value: int) -> bytes: ...
+
+    @abstractmethod
+    def set_rgb(self, value: int) -> bytes: ...
+
+    @abstractmethod
+    def set_speed(self, value: int) -> bytes: ...

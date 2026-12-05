@@ -1,0 +1,81 @@
+import asyncio
+import logging
+from contextlib import asynccontextmanager
+from functools import cached_property
+from typing import AsyncIterator, Awaitable, Callable
+
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.components.bluetooth import async_ble_device_from_address
+from bleak_retry_connector import establish_connection, BleakClientWithServiceCache
+
+from .const import CHAR_UUID
+from .protocols import load_protocol
+from .protocols.base import Protocol
+
+_LOGGER = logging.getLogger(__name__)
+
+SendFn = Callable[[bytes], Awaitable[None]]
+_CMD_PAUSE = 0.1  # пауза между командами в одной сессии, секунды
+
+
+class LedBleClient:
+    """Владеет транспортом и жизненным циклом BLE-соединения."""
+
+    def __init__(self, hass: HomeAssistant, address: str, protocol_name: str) -> None:
+        self._hass = hass
+        self._address = address
+        self.protocol_name = protocol_name
+        self._lock = asyncio.Lock()
+
+    @cached_property
+    def _protocol(self) -> Protocol:
+        return load_protocol(self.protocol_name)
+
+    @asynccontextmanager
+    async def session(self) -> AsyncIterator[SendFn]:
+        """Одно подключение на всю последовательность команд."""
+        device = async_ble_device_from_address(
+            self._hass, self._address, connectable=True
+        )
+        if device is None:
+            raise HomeAssistantError(f"Device {self._address} not found")
+
+        async with self._lock:
+            client = None
+            try:
+                client = await establish_connection(
+                    BleakClientWithServiceCache, device, self._address
+                )
+
+                async def send(cmd: bytes) -> None:
+                    await client.write_gatt_char(CHAR_UUID, cmd, response=False)
+
+                yield send
+            finally:
+                if client is not None:
+                    await client.disconnect()
+
+    async def async_send(self, cmd: bytes) -> None:
+        """Одна команда — одна сессия. Не дублируем connect/disconnect."""
+        async with self.session() as send:
+            await send(cmd)
+
+    async def async_turn_on(
+        self,
+        *,
+        brightness: int | None = None,
+        rgb: tuple[int, int, int] | None = None,
+    ) -> None:
+        """Включить, опционально яркость и цвет — всё в одном соединении."""
+        async with self.session() as send:
+            await send(self._protocol.on())
+            if brightness is not None:
+                await asyncio.sleep(_CMD_PAUSE)
+                await send(self._protocol.brightness(brightness))
+            if rgb is not None:
+                await asyncio.sleep(_CMD_PAUSE)
+                await send(self._protocol.rgb(*rgb))
+
+    async def async_turn_off(self) -> None:
+        await self.async_send(self._protocol.off())

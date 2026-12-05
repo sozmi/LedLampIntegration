@@ -1,101 +1,79 @@
-import asyncio
-import logging
+from homeassistant.components.light import (
+    ATTR_BRIGHTNESS, ATTR_RGB_COLOR, ColorMode, LightEntity,
+)
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.components.light import LightEntity, ColorMode, ATTR_BRIGHTNESS, ATTR_RGB_COLOR
-from homeassistant.components.bluetooth import async_ble_device_from_address
 from homeassistant.helpers.device_registry import DeviceInfo
-from bleak_retry_connector import establish_connection, BleakClientWithServiceCache
-from .protocols import leddmx00 as dmx00
-from .const import DOMAIN, CHAR_UUID
 
-_LOGGER = logging.getLogger(__name__)
+from .ble_client import LedBleClient
+from .const import DOMAIN
+
 
 async def async_setup_entry(hass, entry, async_add_entities):
-    async_add_entities([BLELight(entry.data["address"])])
+    client = LedBleClient(
+        hass,
+        entry.data["address"],
+        entry.data["protocol"]
+    )
+    async_add_entities([BLELight(client)])
 
-async def async_send(client, cmd):
-    await client.write_gatt_char(CHAR_UUID, cmd, response=False)
 
 class BLELight(LightEntity):
     _attr_color_mode = ColorMode.RGB
     _attr_supported_color_modes = {ColorMode.RGB}
     _attr_has_entity_name = True
+    _attr_name = None
 
-    def __init__(self, address: str):
-        self._address = address
-        self._attr_unique_id = address
-        self._attr_name = "BLE Light"
+    def __init__(self, client: LedBleClient) -> None:
+        self._client = client
+        self._attr_unique_id = client._address
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, client._address)},
+            name="BLE Light",
+        )
         self._is_on = False
         self._brightness = 255
         self._rgb = (255, 255, 255)
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, address)},
-        )
 
     @property
-    def is_on(self):
+    def is_on(self) -> bool:
         return self._is_on
 
     @property
-    def brightness(self):
+    def brightness(self) -> int:
         return self._brightness
 
     @property
-    def rgb_color(self):
+    def rgb_color(self) -> tuple[int, int, int]:
         return self._rgb
 
-    async def async_turn_on(self, **kwargs):
-        """
-        Command to turn on the light.
-        :param kwargs:
-        ATTR_BRIGHTNESS - int
-        ATTR_RGB_COLOR - [int, int, int]
-        """
+    async def async_turn_on(self, **kwargs) -> None:
+        brightness = kwargs.get(ATTR_BRIGHTNESS)
+        rgb = kwargs.get(ATTR_RGB_COLOR)
         self._is_on = True
-        if ATTR_BRIGHTNESS in kwargs:
-            self._brightness = kwargs[ATTR_BRIGHTNESS]
-        if ATTR_RGB_COLOR in kwargs:
-            self._rgb = kwargs[ATTR_RGB_COLOR]
         self.async_write_ha_state()
-        device = async_ble_device_from_address(self.hass, self._address, connectable=True)
-        if device is None:
-            raise HomeAssistantError(f"Device {self._address} not found.")
         try:
-            client = await establish_connection(BleakClientWithServiceCache, device, self.name)
-            _LOGGER.debug("Send ON")
-            await async_send(client, dmx00.on())
-            if ATTR_BRIGHTNESS in kwargs:
-                await asyncio.sleep(0.1)
-                _LOGGER.debug("Send set brightness")
-                await async_send(client, dmx00.brightness(kwargs[ATTR_BRIGHTNESS]))
-            if ATTR_RGB_COLOR in kwargs:
-                _LOGGER.debug("Send set rgb color")
-                await asyncio.sleep(0.1)
-                await async_send(client, dmx00.rgb(*kwargs[ATTR_RGB_COLOR]))
-            await client.disconnect()
+            await self._client.async_turn_on(brightness=brightness, rgb=rgb)
+        except HomeAssistantError:
+            raise
         except Exception as ex:
-            _LOGGER.exception("BLE command failed")
             self._is_on = False
             self.async_write_ha_state()
-            raise HomeAssistantError("No send command: %s", ex) from ex
+            raise HomeAssistantError(f"Failed to turn on: {ex}") from ex
 
-    async def async_turn_off(self, **kwargs):
-        """
-        Command to turn off the light.
-        :param kwargs: unknown
-        """
-        self._is_on = False
+        if brightness is not None:
+            self._brightness = brightness
+        if rgb is not None:
+            self._rgb = tuple(rgb)
         self.async_write_ha_state()
-        device = async_ble_device_from_address(self.hass, self._address, connectable=True)
-        if device is None:
-            raise HomeAssistantError(f"Device {self._address} not found.")
+
+    async def async_turn_off(self, **kwargs) -> None:
+        self._is_on = True
+        self.async_write_ha_state()
         try:
-            client = await establish_connection(BleakClientWithServiceCache, device, self.name)
-            _LOGGER.debug("Send OFF")
-            await async_send(client, dmx00.off())
-            await client.disconnect()
+            await self._client.async_turn_off()
+        except HomeAssistantError:
+            raise
         except Exception as ex:
-            self._is_on = True
+            self._is_on = False
             self.async_write_ha_state()
-            _LOGGER.exception("BLE command failed")
-            raise HomeAssistantError("No send command: %s", ex) from ex
+            raise HomeAssistantError(f"Failed to turn off: {ex}") from ex
