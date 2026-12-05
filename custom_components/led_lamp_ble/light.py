@@ -54,6 +54,8 @@ class BLELight(LightEntity):
         try:
             await self._client.async_turn_on(brightness=brightness, rgb=rgb)
         except HomeAssistantError:
+            self._is_on = False
+            self.async_write_ha_state()
             raise
         except Exception as ex:
             self._is_on = False
@@ -67,13 +69,15 @@ class BLELight(LightEntity):
         self.async_write_ha_state()
 
     async def async_turn_off(self, **kwargs) -> None:
-        self._is_on = True
+        self._is_on = False
         self.async_write_ha_state()
         try:
             await self._client.async_turn_off()
         except HomeAssistantError:
+            self._is_on = True
+            self.async_write_ha_state()
             raise
         except Exception as ex:
-            self._is_on = False
+            self._is_on = True
             self.async_write_ha_state()
             raise HomeAssistantError(f"Failed to turn off: {ex}") from ex

@@ -1,20 +1,20 @@
 from .base import Protocol, to_bytes
 
 class LedDmx00Protocol(Protocol):
-    def on(self) -> None:
+    def on(self) -> bytes:
         return to_bytes([123, 4, 4, 1, 255, 255, 255, 255, 191])
 
-    def off(self) -> None:
+    def off(self) -> bytes:
         return to_bytes([123, 4, 4, 0, 255, 255, 255, 255, 191])
 
-    def set_rgb(self, r, g, b):
+    def set_rgb(self, r: int, g: int, b: int) -> bytes:
         return to_bytes([123, 255, 7, r, g, b, 0, 255, 191])
 
-    def set_brightness(self, value: int) -> None:
-        return to_bytes([123, 255, 1, (v * 32) // 100, v, 0, 255, 255, 191])
+    def set_brightness(self, value: int) -> bytes:
+        return to_bytes([123, 255, 1, (value * 32) // 100, value, 0, 255, 255, 191])
 
-    def set_speed(self, value: int) -> None:
-        return to_bytes([123, 255, 2, v, 255, 0, 255, 255, 191])
+    def set_speed(self, value: int) -> bytes:
+        return to_bytes([123, 255, 2, value, 255, 0, 255, 255, 191])
 
 
 def mode(m):
@@ -257,4 +257,5 @@ def custom_direction_reverse():
     return to_bytes([123, 255, 13, 1, 255, 255, 255, 255, 191])
 
 def change_color(r,g,b): #TODO: удалить?
-    return rgb(0,0,0)
+    r,g,b = 0,0,0 # заглушка
+    return to_bytes([123, 255, 7, r, g, b, 0, 255, 191])

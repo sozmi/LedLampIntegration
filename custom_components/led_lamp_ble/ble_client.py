@@ -72,10 +72,10 @@ class LedBleClient:
             await send(self._protocol.on())
             if brightness is not None:
                 await asyncio.sleep(_CMD_PAUSE)
-                await send(self._protocol.brightness(brightness))
+                await send(self._protocol.set_brightness(brightness))
             if rgb is not None:
                 await asyncio.sleep(_CMD_PAUSE)
-                await send(self._protocol.rgb(*rgb))
+                await send(self._protocol.set_rgb(*rgb))
 
     async def async_turn_off(self) -> None:
         await self.async_send(self._protocol.off())
