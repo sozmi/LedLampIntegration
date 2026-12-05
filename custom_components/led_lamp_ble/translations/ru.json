@@ -11,7 +11,7 @@
         }
       },
       "bluetooth_confirm": {
-        "title": "Подтверждение Bluetooth-устройства",
+        "title": "LED BLE",
         "description": "Вы хотите настроить {name}?"
       }
     },

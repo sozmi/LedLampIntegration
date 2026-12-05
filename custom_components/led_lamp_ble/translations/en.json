@@ -11,7 +11,7 @@
         }
       },
       "bluetooth_confirm": {
-        "title": "Confirm Bluetooth Device",
+        "title": "LED BLE",
         "description": "Do you want to set up {name}?"
       }
     },
