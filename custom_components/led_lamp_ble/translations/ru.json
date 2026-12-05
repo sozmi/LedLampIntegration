@@ -9,6 +9,10 @@
         "data_description":{
           "address": "Формат: AA:BB:CC:DD:EE:FF"
         }
+      },
+      "bluetooth_confirm": {
+        "title": "Подтверждение Bluetooth-устройства",
+        "description": "Вы хотите настроить {name}?"
       }
     },
     "error": {

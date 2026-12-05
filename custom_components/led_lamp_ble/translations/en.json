@@ -2,17 +2,21 @@
   "config": {
     "step": {
       "user": {
-        "description": "Интеграция поддерживает автоматическое добавление совместимых устройств. Подождите пока Home Assistant найдёт устройство или добавьте его в ручную.",
+        "description": "The integration supports automatic discovery of compatible devices. Wait for Home Assistant to find the device or add it manually.",
         "data": {
-          "address": "MAC-адрес"
+          "address": "MAC address"
         },
-        "data_description":{
-          "address": "Формат: AA:BB:CC:DD:EE:FF"
+        "data_description": {
+          "address": "Format: AA:BB:CC:DD:EE:FF"
         }
+      },
+      "bluetooth_confirm": {
+        "title": "Confirm Bluetooth Device",
+        "description": "Do you want to set up {name}?"
       }
     },
     "error": {
-      "invalid_mac": "Некорректный формат MAC-адреса. Используйте формат AA:BB:CC:DD:EE:FF (допускаются дефисы вместо двоеточий, регистр не важен)."
+      "invalid_mac": "Invalid MAC address format. Use the format AA:BB:CC:DD:EE:FF (hyphens instead of colons are allowed, case-insensitive)."
     }
   }
 }
