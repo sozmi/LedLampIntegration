@@ -8,18 +8,15 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.device_registry import DeviceInfo
 
 from .ble_client import LedBleClient
-from .const import DOMAIN
+from .const import DOMAIN, DATA_FAN_ENTITY
 
 
-async def async_setup_entry(hass, entry, async_add_entities):
-    client = LedBleClient(
-        hass,
-        entry.data["address"],
-        entry.data["protocol"]
-    )
-    unique_id = entry.unique_id or entry.data["address"]
-    async_add_entities([BLELight(client, unique_id, entry.title)])
-
+async def async_setup_entry(
+    has: HomeAssistant,
+    entry: ConfigEntry,
+    async_add_entities: AddEntitiesCallback,
+) -> None:
+    async_add_entities([BLELight(entry.runtime_data, entry.data["address"], entry.title)])
 
 class BLELight(LightEntity):
     _attr_color_mode = ColorMode.RGB
@@ -30,7 +27,7 @@ class BLELight(LightEntity):
     _attr_name = None
     _attr_translation_key = "ble_light"
 
-    def __init__(self, client, unique_id: str, device_name: str) -> None:
+    def __init__(self, client: LedBleClient, unique_id: str, device_name: str) -> None:
         self._client = client
         self._attr_unique_id = unique_id
         self._attr_device_info = DeviceInfo(
@@ -76,44 +73,23 @@ class BLELight(LightEntity):
                 self._brightness = brightness
             if rgb is not None:
                 self._rgb = tuple(rgb)
+            if effect is not None:
+                mode = self._modes.get(effect)
+                if mode is None:
+                    raise HomeAssistantError(f"Unknown effect: {effect}")
+            else:
+                effect = EFFECT_OFF
+            self._attr_effect = effect
 
             try:
-                if effect is not None and effect != EFFECT_OFF:
-                    mode = self._modes.get(effect)
-                    if mode is None:
-                        raise HomeAssistantError(f"Unknown effect: {effect}")
-                    self._attr_effect = effect
-                    self.async_write_ha_state()
-                    await self._client.async_set_mode(
-                        mode, brightness=brightness, rgb=rgb
-                    )
-                    return
-
-                if effect == EFFECT_OFF or (effect is None and rgb is not None):
-                    # явный выход из режима или установка статичного цвета
-                    if self._attr_effect not in (None, EFFECT_OFF):
-                        rgb = rgb if rgb is not None else self._rgb
-                    self._attr_effect = EFFECT_OFF
-                    self.async_write_ha_state()
-                    await self._client.async_turn_on(
-                        brightness=brightness, rgb=rgb
-                    )
-                    return
-
-                if self._attr_effect not in (None, EFFECT_OFF):
-                    # режим уже выбран — сохраняем его и повторно отправляем
-                    mode = self._modes[self._attr_effect]
-                    self.async_write_ha_state()
-                    await self._client.async_set_mode(
-                        mode, brightness=brightness
-                    )
-                    return
-
-                self._attr_effect = EFFECT_OFF
                 self.async_write_ha_state()
-                await self._client.async_turn_on(
-                    brightness=brightness, rgb=rgb
-                )
+                await self._client.async_turn_on(brightness=brightness, rgb=rgb)
+
+                if effect not in (None, EFFECT_OFF):
+                    await self._client.async_set_mode(mode)
+                    fan = self.hass.data.get(DOMAIN, {}).get(DATA_FAN_ENTITY)
+                    if fan:
+                        await fan.async_turn_on()
             except HomeAssistantError:
                 (
                     self._is_on,
