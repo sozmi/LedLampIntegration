@@ -1,24 +1,32 @@
+from abc import ABC
+
 from .base import Protocol, to_bytes
 
 
-class LedDmx00Protocol(Protocol):
+class LedDmx00Protocol(Protocol, ABC):
     def on(self) -> bytes:
         return to_bytes([123, 4, 4, 1, 255, 255, 255, 255, 191])
 
     def off(self) -> bytes:
         return to_bytes([123, 4, 4, 0, 255, 255, 255, 255, 191])
 
+    def pause_mode(self) -> bytes:
+        return to_bytes([123, 6, 1, 1, 255, 255, 255, 255, 191])
+
+    def play_mode(self) -> bytes:
+        return to_bytes([123, 6, 0, 1, 255, 255, 255, 255, 191])
+
     def set_rgb(self, r: int, g: int, b: int) -> bytes:
-        return to_bytes([123, 255, 7, r, g, b, 0, 255, 191])
+        return to_bytes([123, 7, r, g, b, 0, 255, 191])
 
     def set_brightness(self, value: int) -> bytes:
-        return to_bytes([123, 255, 1, (value * 32) // 100, value, 0, 255, 255, 191])
+        return to_bytes([123, 1, (value * 32) // 100, value, 0, 255, 255, 191])
 
     def set_speed(self, value: int) -> bytes:
-        return to_bytes([123, 255, 2, value, 255, 0, 255, 255, 191])
+        return to_bytes([123, 2, value, 255, 0, 255, 255, 191])
 
     def set_mode(self, mode: int) -> bytes:
-        return to_bytes([123, 255, 3, mode, 255, 255, 255, 255, 191])
+        return to_bytes([123, 3, mode, 255, 255, 255, 255, 191])
 
     def modes(self) -> dict[str, int]:
         result: dict[str, int] = {}
@@ -32,14 +40,15 @@ class LedDmx00Protocol(Protocol):
             result[key] = index
         return result
 
+    def forward(self) -> bytes:
+        return to_bytes([123, 255, 13, 0, 255, 255, 255, 255, 191])
 
-def mode(m):
-    return to_bytes([123, 255, 3, m, 255, 255, 255, 255, 191])
+    def reverse(self) -> bytes:
+        return to_bytes([123, 255, 13, 1, 255, 255, 255, 255, 191])
 
-def mode_pause():
-    return to_bytes([123, 255, 6, 1, 255, 255, 255, 255,191])
-def mode_play():
-    return to_bytes([123, 255, 6, 0, 255, 255, 255, 255,191])
+# def mode(m):
+#     return to_bytes([123, 255, 3, m, 255, 255, 255, 255, 191])
+
 def modes_list():
     return [
         ("AUTO", 255),
@@ -267,10 +276,6 @@ def set_dmx_custom_clean(pos):
 def set_dmx_custom(r,g,b,pos):
     #pos - [1,25]
     return to_bytes([123, 255, 7, r, g, b, 1, pos, 191])
-def custom_direction_forward():
-    return to_bytes([123, 255, 13, 0, 255, 255, 255, 255, 191])
-def custom_direction_reverse():
-    return to_bytes([123, 255, 13, 1, 255, 255, 255, 255, 191])
 
 def change_color(r,g,b): #TODO: удалить?
     r,g,b = 0,0,0 # заглушка
