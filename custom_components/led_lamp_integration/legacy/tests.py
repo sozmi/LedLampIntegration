@@ -1,3 +1,5 @@
+import asyncio
+
 from custom_components.led_lamp_integration.legacy.leddmx0 import *
 
 async  def test_splitter(cli):

@@ -11,10 +11,10 @@ class LedDmx00Protocol(Protocol, ABC):
         return to_bytes([123, 4, 4, 0, 255, 255, 255, 255, 191])
 
     def pause_mode(self) -> bytes:
-        return to_bytes([123, 6, 1, 1, 255, 255, 255, 255, 191])
+        return to_bytes([123, 255, 6, 1, 255, 255, 255, 255, 191])
 
     def play_mode(self) -> bytes:
-        return to_bytes([123, 6, 0, 1, 255, 255, 255, 255, 191])
+        return to_bytes([123, 255, 6, 0, 255, 255, 255, 255, 191])
 
     def set_rgb(self, r: int, g: int, b: int) -> bytes:
         return to_bytes([123, 7, r, g, b, 0, 255, 191])
