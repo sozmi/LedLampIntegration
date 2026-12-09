@@ -9,9 +9,9 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.components.bluetooth import async_ble_device_from_address
 from bleak_retry_connector import establish_connection, BleakClientWithServiceCache
 
-from custom_components.led_lamp_ble.const import CHAR_UUID
-from custom_components.led_lamp_ble.model.protocols import load_protocol
-from custom_components.led_lamp_ble.model.protocols.base import Protocol
+from ..const import CHAR_UUID
+from model.protocols import load_protocol
+from model.protocols.base import Protocol
 
 _LOGGER = logging.getLogger(__name__)
 

@@ -6,7 +6,7 @@ from homeassistant.components.bluetooth import BluetoothServiceInfoBleak
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
 
 from .const import DOMAIN
-from custom_components.led_lamp_ble.model.protocols import available_protocols, detect_protocol
+from .model.protocols import available_protocols, detect_protocol
 
 MAC_RE = re.compile(r"^([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}$")
 

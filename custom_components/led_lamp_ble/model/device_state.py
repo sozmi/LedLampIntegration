@@ -9,7 +9,6 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 
 from const import SIGNAL_DEVICE_UPDATED
-from legacy.leddmx0 import mode_play
 from model.ble_client import LedBleClient
 
 

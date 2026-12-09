@@ -1,3 +1,5 @@
+from typing import override
+
 from . import IntegrationConfigEntry
 from entity import DeviceEntity
 
@@ -60,11 +62,13 @@ class BLELight(LightEntity, DeviceEntity):
     def rgb_color(self) -> tuple[int, int, int]:
         return self._manager.state.light_rgb
 
+    @override
     async def async_turn_on(self, **kwargs) -> None:
         brightness = kwargs.get(ATTR_BRIGHTNESS)
         rgb = kwargs.get(ATTR_RGB_COLOR)
         effect = kwargs.get(ATTR_EFFECT)
         await self._manager.async_turn_on(brightness=brightness, rgb=rgb, mode=effect)
 
+    @override
     async def async_turn_off(self, **kwargs) -> None:
         await self._manager.async_turn_off()

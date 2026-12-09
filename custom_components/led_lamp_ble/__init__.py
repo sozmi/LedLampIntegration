@@ -4,8 +4,8 @@ from typing import Any
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
-from model.ble_client import LedBleClient
-from model.device_state import DeviceStateManager
+from .model.ble_client import LedBleClient
+from .model.device_state import DeviceStateManager
 
 PLATFORMS: list[Platform] = [Platform.FAN, Platform.LIGHT]
 

@@ -1,6 +1,4 @@
 from __future__ import annotations
-
-import logging
 from typing import Any, override
 
 from homeassistant.components.fan import (
@@ -14,8 +12,6 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from . import IntegrationConfigEntry
 from .entity import DeviceEntity
 
-_LOGGER = logging.getLogger(__name__)
-
 PRESET_MODES = ["Low", "Medium", "High", "Auto"]
 PRESET_TO_PERCENTAGE: dict[str, int] = {
     "Low": 20,
@@ -23,7 +19,6 @@ PRESET_TO_PERCENTAGE: dict[str, int] = {
     "High": 100,
     "Auto": 75,
 }
-
 
 async def async_setup_entry(
     hass: HomeAssistant,
