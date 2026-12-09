@@ -8,8 +8,8 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 
-from const import SIGNAL_DEVICE_UPDATED
-from ble_client import LedBleClient
+from ..const import SIGNAL_DEVICE_UPDATED
+from .ble_client import LedBleClient
 
 
 @dataclass
