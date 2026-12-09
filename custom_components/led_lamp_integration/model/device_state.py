@@ -57,7 +57,7 @@ class DeviceStateManager:
             try:
                 await self._api.async_turn_on(brightness=brightness, rgb=rgb)
                 if mode not in (None, EFFECT_OFF):
-                    await self._api.async_set_mode(mode=mode)
+                    await self._api.async_set_mode(mode=self.preset_modes[mode])
 
             except Exception as err:
                 self.state = previous
