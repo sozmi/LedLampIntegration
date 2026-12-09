@@ -10,8 +10,8 @@ from homeassistant.components.bluetooth import async_ble_device_from_address
 from bleak_retry_connector import establish_connection, BleakClientWithServiceCache
 
 from ..const import CHAR_UUID
-from model.protocols import load_protocol
-from model.protocols.base import Protocol
+from .protocols import load_protocol
+from .protocols.base import Protocol
 
 _LOGGER = logging.getLogger(__name__)
 
