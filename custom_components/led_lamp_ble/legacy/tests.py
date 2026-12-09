@@ -36,7 +36,7 @@ async def tests():
 
     if test_cycle_mode:
         await  test_splitter(cli)
-        await  test_cycle_mods(cli);
+        await  test_cycle_mods(cli)
 
     if test_single_mode:
         await test_splitter(cli)

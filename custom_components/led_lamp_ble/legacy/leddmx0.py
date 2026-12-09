@@ -1,6 +1,4 @@
 from bleak import BleakClient, BleakError
-import asyncio
-import sys
 from typing import Optional
 SERVICE_UUID = "0000ffe0-0000-1000-8000-00805f9b34fb"
 CHAR_UUID    = "0000ffe1-0000-1000-8000-00805f9b34fb"

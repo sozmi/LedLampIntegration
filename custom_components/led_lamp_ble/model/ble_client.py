@@ -9,9 +9,9 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.components.bluetooth import async_ble_device_from_address
 from bleak_retry_connector import establish_connection, BleakClientWithServiceCache
 
-from .const import CHAR_UUID
-from .protocols import load_protocol
-from .protocols.base import Protocol
+from custom_components.led_lamp_ble.const import CHAR_UUID
+from custom_components.led_lamp_ble.model.protocols import load_protocol
+from custom_components.led_lamp_ble.model.protocols.base import Protocol
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -22,8 +22,8 @@ _CMD_PAUSE = 0.1  # пауза между командами в одной се�
 class LedBleClient:
     """Владеет транспортом и жизненным циклом BLE-соединения."""
 
-    def __init__(self, hass: HomeAssistant, address: str, protocol_name: str) -> None:
-        self._hass = hass
+    def __init__(self, has: HomeAssistant, address: str, protocol_name: str) -> None:
+        self._has = has
         self._address = address
         self.protocol_name = protocol_name
         self._lock = asyncio.Lock()
@@ -36,7 +36,7 @@ class LedBleClient:
     async def session(self) -> AsyncIterator[SendFn]:
         """Одно подключение на всю последовательность команд."""
         device = async_ble_device_from_address(
-            self._hass, self._address, connectable=True
+            self._has, self._address, connectable=True
         )
         if device is None:
             raise HomeAssistantError(f"Device {self._address} not found")
@@ -85,21 +85,31 @@ class LedBleClient:
         """Доступные режимы: ключ -> индекс команды."""
         return self._protocol.modes()
 
-    async def async_set_mode(
-        self,
-        mode: int,
-        *,
-        brightness: int | None = None,
-        rgb: tuple[int, int, int] | None = None,
-    ) -> None:
+    async def async_set_mode(self, mode: int) -> None:
         """Включить светильник, применить яркость/цвет и запустить режим."""
         async with self.session() as send:
-            await send(self._protocol.on())
-            if brightness is not None:
-                await asyncio.sleep(_CMD_PAUSE)
-                await send(self._protocol.set_brightness(brightness))
-            if rgb is not None:
-                await asyncio.sleep(_CMD_PAUSE)
-                await send(self._protocol.set_rgb(*rgb))
             await asyncio.sleep(_CMD_PAUSE)
             await send(self._protocol.set_mode(mode))
+
+    async def async_play_mode(self):
+        async with self.session() as send:
+            await asyncio.sleep(_CMD_PAUSE)
+            await send(self._protocol.play_mode())
+
+    async def async_direction_forward(self):
+        async with self.session() as send:
+            await asyncio.sleep(_CMD_PAUSE)
+            await send(self._protocol.forward())
+
+    async def async_direction_reverse(self):
+        async with self.session() as send:
+            await asyncio.sleep(_CMD_PAUSE)
+            await send(self._protocol.reverse())
+
+    async def async_speed(self, speed):
+        pass
+
+    async def async_pause_mode(self):
+        async with self.session() as send:
+            await asyncio.sleep(_CMD_PAUSE)
+            await send(self._protocol.pause_mode())
