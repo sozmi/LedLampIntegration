@@ -9,7 +9,7 @@ from .const import DOMAIN
 from .model.device_state import SIGNAL_DEVICE_UPDATED, DeviceStateManager
 
 
-class DeviceEntity(Entity, RestoreEntity):
+class DeviceEntity(RestoreEntity):
     def __init__(
         self,
         entry: IntegrationConfigEntry,
