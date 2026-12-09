@@ -32,14 +32,14 @@ async def async_setup_entry(
             entity_unique_id=f"{address}_mode",
             device_id=entry.entry_id,
             device_name=entry.title,
-            name="Mode",
+            name="mode",
         ),
         SpeedFan(
             entry,
             entity_unique_id=f"{address}_custom",
             device_id=entry.entry_id,
             device_name=entry.title,
-            name="Custom",
+            name="custom",
         ),
     ])
 
