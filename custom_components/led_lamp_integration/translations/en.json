@@ -242,6 +242,14 @@
           }
         }
       }
+    },
+    "fan": {
+      "mode": {
+        "name": "Mode"
+      },
+      "custom": {
+        "name": "Custom"
+      }
     }
   }
 }
