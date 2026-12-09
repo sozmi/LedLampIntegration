@@ -25,7 +25,7 @@ async def async_setup_entry(
         ),
     ])
 
-class BLELight(LightEntity, DeviceEntity):
+class BLELight(DeviceEntity, LightEntity):
     _attr_color_mode = ColorMode.RGB
     _attr_supported_color_modes = {ColorMode.RGB}
     _attr_supported_features = LightEntityFeature.EFFECT
