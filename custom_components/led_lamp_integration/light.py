@@ -1,7 +1,7 @@
 from typing import override
 
 from . import IntegrationConfigEntry
-from entity import DeviceEntity
+from .entity import DeviceEntity
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
