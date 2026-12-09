@@ -50,9 +50,11 @@ class SpeedFan(DeviceEntity, FanEntity):
     _attr_preset_modes = PRESET_MODES
     _attr_assumed_state = True
     _attr_supported_features = (
-        FanEntityFeature.SET_SPEED
-        | FanEntityFeature.PRESET_MODE
-        | FanEntityFeature.DIRECTION
+            FanEntityFeature.SET_SPEED
+            | FanEntityFeature.PRESET_MODE
+            | FanEntityFeature.DIRECTION
+            | FanEntityFeature.TURN_ON
+            | FanEntityFeature.TURN_OFF
     )
 
     def __init__(
@@ -65,7 +67,7 @@ class SpeedFan(DeviceEntity, FanEntity):
         name: str,
     ) -> None:
         super().__init__(entry, entity_unique_id, device_id, device_name)
-        self._attr_name = name
+        self._attr_translation_key = name
 
     @property
     def is_on(self) -> bool:
@@ -99,7 +101,7 @@ class SpeedFan(DeviceEntity, FanEntity):
             raise HomeAssistantError(f"Invalid percentage: {percentage}")
 
         await self._manager.async_play_mode(
-            percentage=percentage,
+            speed=percentage,
             preset_mode=preset_mode,
             direction=direction,
         )
