@@ -1,5 +1,5 @@
 {
-  "domain": "LedLampIntegration",
+  "domain": "led_lamp_integration",
   "name": "LED BLE",
   "version": "1.0.0",
   "documentation": "https://github.com/sozmi/LedLampIntegration",

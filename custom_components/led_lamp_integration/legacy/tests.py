@@ -1,4 +1,4 @@
-from custom_components.led_lamp_ble.legacy.leddmx0 import *
+from custom_components.led_lamp_integration.legacy.leddmx0 import *
 
 async  def test_splitter(cli):
     await cli.send(on())
