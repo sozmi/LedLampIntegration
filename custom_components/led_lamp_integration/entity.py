@@ -5,7 +5,7 @@ from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers.entity import Entity
 from homeassistant.core import callback
 
-from const import DOMAIN
+from .const import DOMAIN
 from .model.device_state import SIGNAL_DEVICE_UPDATED, DeviceStateManager
 
 
